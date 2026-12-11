@@ -1,7 +1,8 @@
-const CACHE_NAME = "study-hub-cache-v1";
+const CACHE_NAME = "study-hub-cache-v2";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./styles.css?v=2",
   "./styles.css",
   "./data.js",
   "./firebase-config.js",
