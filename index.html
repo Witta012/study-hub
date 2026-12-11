@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Study Hub" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Study Progress &amp; Exam Countdown Dashboard</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Engineering Study Hub</h1>
+            <p class="brand-subtitle" id="todayLabel">กำลังโหลดวันที่...</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-cloud" id="openCloudModalBtn" type="button" title="ซิงก์ข้อมูลระหว่างคอมกับ iPhone">
+            <span class="cloud-dot" id="cloudStatusDot" aria-hidden="true"></span>
+            <span id="cloudStatusLabel">Cloud Sync</span>
+          </button>
+          <button class="btn btn-primary" id="openAddModalBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="btn-label-hide-xs">เพิ่มหัวข้อ</span>
+          </button>
+          <button class="btn btn-secondary" id="openJsonModalBtn" type="button" title="JSON Sync / สำรองข้อมูล">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="btn-label-hide-sm">JSON</span>
+          </button>
+          <button class="btn btn-icon" id="themeToggleBtn" type="button" title="สลับโหมดสี" aria-label="สลับโหมดสี">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- KPI Overview Grid -->
+      <section class="kpi-grid" id="kpiGrid" aria-label="สรุปภาพรวมความคืบหน้า"></section>
+
+      <!-- Exam Countdown Section -->
+      <section class="card countdown-section" aria-label="นับถอยหลังวันสอบ">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">นับถอยหลังวันสอบ</h2>
+            <p class="section-desc">คลิกการ์ดวิชาเพื่อกระโดดไปยังหัวข้อที่ต้องอ่านสำหรับรอบสอบนั้นทันที</p>
+          </div>
+          <div class="segmented-control" role="tablist" aria-label="เลือกรอบสอบ">
+            <button class="seg-btn active" data-exam-tab="midterm" role="tab" aria-selected="true" type="button">กลางภาค (ม.ค.)</button>
+            <button class="seg-btn" data-exam-tab="final" role="tab" aria-selected="false" type="button">ปลายภาค (มี.ค.)</button>
+            <button class="seg-btn" data-exam-tab="deadlines" role="tab" aria-selected="false" type="button" id="deadlinesTabBtn">งาน/เดดไลน์</button>
+            <button class="seg-btn" data-exam-tab="all" role="tab" aria-selected="false" type="button">สอบทั้งหมด</button>
+          </div>
+        </div>
+        <div class="exam-alert" id="examClusterAlert" hidden></div>
+        <div class="exam-grid" id="examGrid"></div>
+      </section>
+
+      <!-- Main Workspace -->
+      <section class="workspace-grid">
+        <!-- Course Sidebar -->
+        <aside class="sidebar card" aria-label="รายวิชาทั้งหมด">
+          <div class="sidebar-header">
+            <h2 class="sidebar-title">รายวิชา (7)</h2>
+            <span class="badge-muted" id="totalItemsBadge">0 หัวข้อ</span>
+          </div>
+          <nav class="course-nav" id="courseNav"></nav>
+        </aside>
+
+        <!-- Topics Content Panel -->
+        <div class="content-panel">
+          <div class="card course-hero" id="courseHero"></div>
+
+          <!-- Course Assignments / Labs / Quizzes Deadlines Panel -->
+          <div class="card tasks-panel" id="tasksPanel"></div>
+
+          <div class="card topics-panel">
+            <!-- Filter Toolbar -->
+            <div class="toolbar">
+              <div class="search-box">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="searchInput" placeholder="ค้นหาหัวข้อ, ชื่อไฟล์, รหัสวิชา... (กด /)" autocomplete="off" />
+              </div>
+
+              <div class="toolbar-controls">
+                <div class="period-pills" id="periodPills">
+                  <button class="pill active" data-period="ALL" type="button">ทั้งหมด</button>
+                  <button class="pill" data-period="Midterm" type="button">Midterm</button>
+                  <button class="pill" data-period="Final" type="button">Final</button>
+                  <button class="pill" data-period="Lab" type="button">Lab</button>
+                </div>
+
+                <select id="statusFilter" class="select-input" aria-label="กรองตามสถานะ">
+                  <option value="ALL">ทุกสถานะ</option>
+                  <option value="NOT_STARTED">ยังไม่เริ่ม (0%)</option>
+                  <option value="IN_PROGRESS">กำลังอ่าน (1–99%)</option>
+                  <option value="DONE">เสร็จแล้ว (100%)</option>
+                  <option value="HAS_NOTE">มีโน้ต / รูปภาพแล้ว</option>
+                  <option value="HAS_FILE">มีไฟล์ Drive แล้ว</option>
+                  <option value="NO_FILE">รออัปโหลดไฟล์</option>
+                </select>
+
+                <select id="sortSelect" class="select-input" aria-label="เรียงลำดับ">
+                  <option value="DEFAULT">ลำดับตามหลักสูตร</option>
+                  <option value="PROGRESS_ASC">ความคืบหน้าน้อย → มาก</option>
+                  <option value="PROGRESS_DESC">ความคืบหน้ามาก → น้อย</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Topics List -->
+            <div class="topics-list" id="topicsList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Topic Modal -->
+  <div class="modal-backdrop" id="topicModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="topicModalTitle">
+      <div class="modal-header">
+        <h3 id="topicModalTitle">เพิ่มหัวข้อใหม่</h3>
+        <button class="btn-close" data-close-modal="topicModal" type="button" aria-label="ปิด">&times;</button>
+      </div>
+      <form id="topicForm" class="modal-body">
+        <input type="hidden" id="editOriginalCourse" />
+        <input type="hidden" id="editItemIndex" />
+
+        <div class="form-group">
+          <label for="topicCourse">รายวิชา</label>
+          <select id="topicCourse" class="form-input" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="topicTitle">ชื่อหัวข้อ / บทเรียน</label>
+          <input type="text" id="topicTitle" class="form-input" placeholder="เช่น บทที่ 1: พื้นฐานการเขียนโปรแกรม" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="topicPeriod">ช่วงเวลา / หมวดหมู่</label>
+            <select id="topicPeriod" class="form-input">
+              <option value="Midterm">Midterm</option>
+              <option value="Final">Final</option>
+              <option value="Lab">Lab</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>ความคืบหน้า: <strong id="topicProgressValue">0%</strong></label>
+            <div class="modal-page-inputs">
+              <input type="number" id="topicPagesRead" min="0" step="1" class="form-input page-num-input" placeholder="อ่านแล้ว" aria-label="จำนวนหน้าที่อ่านแล้ว" />
+              <span class="page-sep">/</span>
+              <input type="number" id="topicTotalPages" min="0" step="1" class="form-input page-num-input" placeholder="หน้าทั้งหมด" aria-label="จำนวนหน้าทั้งหมด" />
+              <span class="page-unit">หน้า</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="topicFileName">ชื่อไฟล์ (ไม่บังคับ)</label>
+          <input type="text" id="topicFileName" class="form-input" placeholder="เช่น chapter2_notes.pdf" />
+        </div>
+
+        <div class="form-group">
+          <label for="topicDriveUrl">ลิงก์ Google Drive (ไม่บังคับ)</label>
+          <input type="url" id="topicDriveUrl" class="form-input" placeholder="https://drive.google.com/file/d/..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="topicModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="topicSubmitBtn">บันทึกหัวข้อ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JSON Import / Export Modal -->
+  <div class="modal-backdrop" id="jsonModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="jsonModalTitle">จัดการข้อมูล JSON (Import / Export)</h3>
+          <p class="modal-subtitle">รูปแบบโครงสร้างเดียวกับ JSON ต้นฉบับของคุณ สามารถคัดลอก ดาวน์โหลด หรือวางข้อมูลใหม่ได้ทันที</p>
+        </div>
+        <button class="btn-close" data-close-modal="jsonModal" type="button" aria-label="ปิด">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="json-toolbar">
+          <button type="button" class="btn btn-secondary btn-sm" id="copyJsonBtn">คัดลอก JSON</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="downloadJsonBtn">ดาวน์โหลด .json</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="downloadFullBackupBtn" title="สำรองข้อมูลทั้งหมดรวมรูปภาพในโน้ต">สำรองข้อมูลรวมรูปภาพ</button>
+          <label class="btn btn-secondary btn-sm file-upload-btn">
+            อัปโหลดไฟล์ .json
+            <input type="file" id="uploadJsonInput" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="resetDataBtn">รีเซ็ตเป็นค่าเริ่มต้น</button>
+        </div>
+
+        <textarea id="jsonTextarea" class="json-textarea" spellcheck="false" aria-label="ข้อมูล JSON"></textarea>
+        <p class="form-error" id="jsonError" hidden></p>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="jsonModal">ปิด</button>
+          <button type="button" class="btn btn-primary" id="applyJsonBtn">นำเข้าข้อมูลจากช่องด้านบน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Note & Images Modal -->
+  <div class="modal-backdrop" id="noteModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="modal-header">
+        <div class="note-modal-heading">
+          <div class="hero-badges" id="noteModalBadges"></div>
+          <h3 id="noteModalTitle">โน้ตประจำบท</h3>
+        </div>
+        <div class="note-header-right">
+          <span class="save-indicator" id="noteSaveStatus">บันทึกอัตโนมัติ</span>
+          <button class="btn-close" data-close-modal="noteModal" type="button" aria-label="ปิด">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body note-modal-body">
+        <div class="note-templates" aria-label="แทรกหัวข้อลัด">
+          <span class="note-templates-label">แทรกลัด:</span>
+          <button type="button" class="chip-btn" data-insert-template="plan">+ แผนการอ่าน</button>
+          <button type="button" class="chip-btn" data-insert-template="formula">+ สูตรสำคัญ</button>
+          <button type="button" class="chip-btn" data-insert-template="exam">+ จุดออกสอบ</button>
+          <button type="button" class="chip-btn" data-insert-template="checklist">+ Checklist</button>
+        </div>
+
+        <div class="form-group">
+          <label for="noteTextarea">บันทึกโน้ต / แผนการอ่านบทนี้</label>
+          <textarea
+            id="noteTextarea"
+            class="note-textarea"
+            placeholder="จดสรุปเนื้อหา วางแผนว่าบทนี้ยากตรงไหน ต้องทำโจทย์ข้อไหน หรือโน้ตเตือนความจำ... (สามารถกด Ctrl+V เพื่อวางภาพแคปหน้าจอได้เลย)"
+          ></textarea>
+        </div>
+
+        <div class="note-images-section">
+          <div class="note-images-header">
+            <label>รูปภาพประกอบโน้ต (<span id="noteImageCount">0</span>)</label>
+            <label class="btn btn-secondary btn-sm file-upload-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>เลือกรูปภาพ</span>
+              <input type="file" id="noteImageInput" accept="image/*" multiple hidden />
+            </label>
+          </div>
+
+          <div class="image-dropzone" id="imageDropzone" tabindex="0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>แตะเพื่อ <strong>เลือกรูปจากอัลบั้ม / ถ่ายรูป</strong>, ลากวาง หรือกด <strong>Ctrl + V</strong> บนคอมพิวเตอร์</span>
+          </div>
+
+          <div class="note-gallery" id="noteGallery"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="clearNoteBtn">ล้างโน้ตบทนี้</button>
+          <button type="button" class="btn btn-primary" data-close-modal="noteModal">เสร็จสิ้น</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Task / Deadline Modal -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">แก้ไขงาน / เดดไลน์</h3>
+        <button class="btn-close" data-close-modal="taskModal" type="button" aria-label="ปิด">&times;</button>
+      </div>
+      <form id="taskForm" class="modal-body">
+        <input type="hidden" id="editTaskOrigCourse" />
+        <input type="hidden" id="editTaskId" />
+
+        <div class="form-group">
+          <label for="taskEditCourse">รายวิชา</label>
+          <select id="taskEditCourse" class="form-input" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="taskEditTitle">ชื่องาน / แล็บ / ควิซ</label>
+          <input type="text" id="taskEditTitle" class="form-input" placeholder="เช่น ส่งรายงาน Lab 1 หรือ สอบ Quiz 1 Arduino" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskEditType">ประเภทงาน</label>
+            <select id="taskEditType" class="form-input">
+              <option value="Homework">การบ้าน</option>
+              <option value="Lab">Lab</option>
+              <option value="Quiz">Quiz</option>
+              <option value="Project">โปรเจกต์</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskEditDate">วันกำหนดส่ง (เดดไลน์)</label>
+            <input type="date" id="taskEditDate" class="form-input" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskEditTime">เวลาส่ง (ไม่บังคับ)</label>
+            <input type="time" id="taskEditTime" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label for="taskEditStatus">สถานะ</label>
+            <select id="taskEditStatus" class="form-input">
+              <option value="pending">ยังไม่ส่ง / ค้างอยู่</option>
+              <option value="done">ส่งแล้ว / เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskEditNote">รายละเอียดเพิ่มเติม / ลิงก์ส่งงาน (ไม่บังคับ)</label>
+          <input type="text" id="taskEditNote" class="form-input" placeholder="เช่น ส่งใน CMU Mango หรือ https://..." />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="taskModal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Screen Image Lightbox -->
+  <div class="lightbox-backdrop" id="imageLightbox" hidden>
+    <div class="lightbox-topbar">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+      <div class="lightbox-actions">
+        <a class="btn btn-secondary btn-sm" id="lightboxDownloadBtn" download="note-image.jpg">ดาวน์โหลดภาพ</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeLightboxBtn">ปิด (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav prev" id="lightboxPrevBtn" aria-label="ภาพก่อนหน้า">&#8249;</button>
+      <img id="lightboxImg" src="" alt="รูปภาพประกอบโน้ต" />
+      <button type="button" class="lightbox-nav next" id="lightboxNextBtn" aria-label="ภาพถัดไป">&#8250;</button>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Account Modal -->
+  <div class="modal-backdrop" id="cloudModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="cloudModalTitle">Cloud Sync (คอม ↔ iPhone)</h3>
+          <p class="modal-subtitle">ซิงก์เลขหน้า โน้ต รูปภาพ และงาน/เดดไลน์อัตโนมัติผ่าน Firebase ฟรี</p>
+        </div>
+        <button class="btn-close" data-close-modal="cloudModal" type="button" aria-label="ปิด">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- View 1: File protocol notice or Unconfigured -->
+        <div id="cloudUnconfiguredView" class="cloud-view" hidden>
+          <div class="cloud-info-box" id="cloudSetupHint">
+            <strong>ยังไม่ได้ตั้งค่า Firebase Config</strong>
+            <p>นำค่า <code>firebaseConfig</code> จาก Firebase Console มาวางในไฟล์ <code>firebase-config.js</code> (ดูขั้นตอนละเอียดใน <code>DEPLOY_IPHONE.md</code>) หรือวาง JSON Config ด้านล่างเพื่อเชื่อมต่อทันที:</p>
+          </div>
+          <div class="form-group" id="cloudQuickConfigGroup">
+            <label for="cloudConfigInput">วาง Firebase Config (JSON) เพื่อทดสอบทันที</label>
+            <textarea id="cloudConfigInput" class="json-textarea" style="min-height: 120px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' spellcheck="false"></textarea>
+            <button type="button" class="btn btn-primary btn-sm" id="saveCloudConfigBtn">บันทึก Config และเชื่อมต่อ</button>
+          </div>
+        </div>
+
+        <!-- View 2: Sign In / Sign Up -->
+        <div id="cloudAuthView" class="cloud-view" hidden>
+          <form id="cloudAuthForm" class="cloud-auth-form">
+            <div class="form-group">
+              <label for="cloudEmail">อีเมล</label>
+              <input type="email" id="cloudEmail" class="form-input" placeholder="yourname@email.com" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label for="cloudPassword">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+              <input type="password" id="cloudPassword" class="form-input" placeholder="••••••••" autocomplete="current-password" minlength="6" required />
+            </div>
+            <div class="cloud-auth-actions">
+              <button type="submit" class="btn btn-primary" id="cloudSignInBtn">เข้าสู่ระบบ</button>
+              <button type="button" class="btn btn-secondary" id="cloudSignUpBtn">สมัครบัญชีใหม่</button>
+            </div>
+          </form>
+
+          <div class="cloud-divider"><span>หรือ</span></div>
+
+          <button type="button" class="btn btn-secondary cloud-google-btn" id="cloudGoogleBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.29v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.1z"/><path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/></svg>
+            <span>เข้าสู่ระบบด้วย Google</span>
+          </button>
+          <p class="cloud-tip">แนะนำใช้ <strong>อีเมล + รหัสผ่าน</strong> สำหรับการเปิดผ่านไอคอนหน้าจอโฮมบน iPhone เพื่อความเสถียรสูงสุดครับ</p>
+        </div>
+
+        <!-- View 3: Signed In Account -->
+        <div id="cloudSignedInView" class="cloud-view" hidden>
+          <div class="cloud-account-card">
+            <div class="cloud-account-info">
+              <span class="cloud-account-label">บัญชีที่กำลังซิงก์</span>
+              <strong id="cloudUserEmail">—</strong>
+              <span class="cloud-account-status" id="cloudDetailStatus">ซิงก์แล้ว ✓</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="cloudForceSyncBtn">ซิงก์ตอนนี้</button>
+          </div>
+          <p class="cloud-tip">ข้อมูลทั้งหมดจะซิงก์อัตโนมัติระหว่างคอมกับ iPhone ทันทีที่ออนไลน์ และยังเปิดดูแบบออฟไลน์ได้เสมอ</p>
+          <div class="modal-footer" style="padding-top: 4px;">
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="cloudSignOutBtn">ออกจากระบบ</button>
+            <button type="button" class="btn btn-primary" data-close-modal="cloudModal">ปิด</button>
+          </div>
+        </div>
+
+        <p class="form-error" id="cloudError" hidden></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="cloud-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
